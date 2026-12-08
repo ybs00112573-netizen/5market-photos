@@ -1,1 +1,1 @@
-ok=402 fail=0 shrunk=95 totalMB=53.1
+ok=402 fail=0 shrunk=1 cropped=214 totalMB=47.8

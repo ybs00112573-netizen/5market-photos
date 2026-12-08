@@ -17,6 +17,6 @@ jobs:
       - run: |
           git config user.name "photo-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add photos tools/fetch_log.txt
+          git add photos tools/fetch_log.txt tools/cropped.txt
           git commit -m "사진 수집" || echo "no change"
           git push

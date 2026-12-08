@@ -11,7 +11,13 @@ def shrink(path):
         im.save(path,'JPEG',quality=80,optimize=True,progressive=True); return True
     except Exception as e:
         print('shrink fail',path,e); return False
-ok=fail=sh=0; log=[]
+CROP=0.12
+done_crop=set(open('tools/cropped.txt',encoding='utf-8').read().split('\n')) if os.path.exists('tools/cropped.txt') else set()
+def crop_mark(path):
+    im=Image.open(path).convert('RGB')
+    im=im.crop((0,0,im.width,round(im.height*(1-CROP))))
+    im.save(path,'JPEG',quality=82,optimize=True,progressive=True)
+ok=fail=sh=cr=0; log=[]
 for r in csv.DictReader(open('tools/urls.csv',encoding='utf-8')):
     out=os.path.join('photos',r['file'])
     if not (os.path.exists(out) and os.path.getsize(out)>1000):
@@ -24,6 +30,10 @@ for r in csv.DictReader(open('tools/urls.csv',encoding='utf-8')):
             fail+=1; log.append(f"{r['no']}\t{r['name']}\t{r['url']}\t{e}"); continue
     ok+=1
     if shrink(out): sh+=1
+    if r.get('cp')=='Type1' and r['file'] not in done_crop:
+        try: crop_mark(out); done_crop.add(r['file']); cr+=1
+        except Exception as e: log.append(f"crop fail {r['file']} {e}")
+open('tools/cropped.txt','w',encoding='utf-8').write('\n'.join(sorted(x for x in done_crop if x)))
 tot=sum(os.path.getsize(os.path.join('photos',f)) for f in os.listdir('photos'))
-open('tools/fetch_log.txt','w',encoding='utf-8').write(f"ok={ok} fail={fail} shrunk={sh} totalMB={tot/1048576:.1f}\n"+"\n".join(log))
+open('tools/fetch_log.txt','w',encoding='utf-8').write(f"ok={ok} fail={fail} shrunk={sh} cropped={cr} totalMB={tot/1048576:.1f}\n"+"\n".join(log))
 print('ok',ok,'fail',fail,'shrunk',sh,'MB',round(tot/1048576,1))

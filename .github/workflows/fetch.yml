@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: fetch-photos
+  cancel-in-progress: false
 jobs:
   fetch:
     runs-on: ubuntu-latest
@@ -17,6 +20,7 @@ jobs:
       - run: |
           git config user.name "photo-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add photos tools/fetch_log.txt tools/cropped.txt
+          git add -A photos tools
           git commit -m "사진 수집" || echo "no change"
+          git pull --rebase || true
           git push

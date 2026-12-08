@@ -1,0 +1,21 @@
+name: fetch-photos
+on:
+  push:
+    paths: ['tools/urls.csv', 'tools/fetch.py', '.github/workflows/fetch.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python tools/fetch.py
+      - run: |
+          git config user.name "photo-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add photos tools/fetch_log.txt
+          git commit -m "사진 수집" || echo "no change"
+          git push
